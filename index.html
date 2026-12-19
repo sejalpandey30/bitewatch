@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>BiteWatch India</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#126B5B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;--ink:#1D2939;--muted:#586779;--bg:#F3F6F8;--card:#fff;--line:#D7E0E7;--pri:#126B5B;--pri-dark:#0E5549;--red:#B42318;--red-bg:#FFF4F2;--focus:#F4B740;--shadow:0 8px 24px rgba(29,41,57,.06)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:130px}
+body{margin:0;font:1rem/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.site-header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(29,41,57,.04);backdrop-filter:blur(12px)}
+.topbar,nav{max-width:1120px;margin:0 auto;padding:10px 24px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{color:var(--ink);font-size:1.2rem;font-weight:700;letter-spacing:-.02em;text-decoration:none}
+.brand span{color:var(--pri)}
+nav{display:flex;align-items:center;gap:8px;padding-top:0;padding-bottom:12px}
+nav a{min-height:42px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:700}
+nav a:hover{background:#EEF3F5;color:var(--ink)}
+nav a[aria-current=true]{background:#E7F3F0;color:var(--pri-dark)}
+#sync{margin-left:auto;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.82rem;white-space:nowrap}
+#sync[data-state=waiting]{color:#8A4B08;background:#FFF7E8;border-color:#F0D8AD}
+#sync[data-state=offline]{color:#475467;background:#F2F4F7}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 56px}
+main>section{max-width:820px;margin:0 auto}
+main>#v-map,main>#v-admin{max-width:1120px}
+h1{font-size:clamp(1.7rem,3vw,2.2rem);line-height:1.2;letter-spacing:-.035em;margin:0 0 20px}
+h2{font-size:1.08rem;line-height:1.35;margin:0 0 14px}
+small,.hi{color:var(--muted);font-size:.86em;display:block;font-weight:400}
+.hi{margin-top:5px}
+.sos{padding:18px 20px;margin:0 0 22px;background:var(--red-bg);color:#7A271A;border:1px solid #F3C8C1;border-left:5px solid var(--red);border-radius:12px}
+.sos-heading{font-weight:700;margin-bottom:10px}
+.sos div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sos a.call{display:inline-flex;justify-content:center;align-items:center;min-height:48px;background:var(--red);color:#fff;font-weight:700;padding:10px 18px;border-radius:8px;text-decoration:none;flex:1 1 150px}
+.sos a.call:hover{background:#8F1D14}
+.sos ul{margin:12px 0 0;padding-left:20px}
+.form-card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0;box-shadow:var(--shadow)}
+.form-card>h2{padding-bottom:12px;border-bottom:1px solid #E9EEF2}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.chip{min-height:66px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font:inherit;font-weight:700;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
+.chip:hover{border-color:#9BB8B0;background:#F7FBFA}
+.chip[aria-pressed=true]{background:#E7F3F0;color:var(--pri-dark);border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.wide{grid-template-columns:1fr}
+label{display:block;color:var(--muted);font-size:.91rem;font-weight:700}
+select,input,button.b{font:inherit;min-height:48px;padding:9px 12px;border:1px solid #BFCBD4;border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+label select,label input{margin-top:6px}
+input::placeholder{color:#758396;opacity:1}
+button.b{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+button.b:hover:not(:disabled){background:var(--pri-dark);border-color:var(--pri-dark)}
+button.b:disabled{opacity:.55;cursor:not-allowed}
+button.alt{background:var(--card);color:var(--pri-dark);border-color:#A9C6BE}
+button.alt:hover:not(:disabled){background:#F1F8F6}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 180px;width:auto}
+.form-card .row{margin-top:12px}
+#send{margin-top:6px;min-height:58px;font-size:1.08rem}
+#pm,#map{height:280px;border-radius:10px;margin-top:14px;overflow:hidden}#map{height:min(62vh,600px);min-height:360px}
+details{color:var(--muted)}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details input{margin-top:10px}
+#need{margin:12px 0 0;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#172B26;color:#fff;padding:12px 18px;border-radius:10px;z-index:50;max-width:90vw;box-shadow:var(--shadow)}
+.sum{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--muted)}
+.sum b{font-size:1.55rem;line-height:1.2;display:block;color:var(--ink);margin-bottom:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;margin-top:14px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:880px;background:var(--card);font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:middle}th{background:#F6F8FA;color:var(--muted);font-size:.82rem;letter-spacing:.03em}td input,td select{min-height:40px}
+td img{border-radius:6px;cursor:zoom-in;display:block}
+#login{max-width:440px!important}
+@media(max-width:640px){
+  html{scroll-padding-top:118px}
+  .topbar,nav{padding-left:16px;padding-right:16px}
+  .topbar{padding-top:9px;padding-bottom:8px}
+  .brand{font-size:1.08rem}
+  nav{gap:2px;padding-bottom:9px}
+  nav a{padding:7px 11px;font-size:.94rem}
+  #sync{font-size:.75rem;padding:4px 7px}
+  main{padding:20px 14px 36px}
+  .form-card,.panel{padding:16px;margin:12px 0;border-radius:12px}
+  .sos{padding:15px;margin-bottom:18px}
+  .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row>*{flex-basis:100%}
+  #map{height:58vh;min-height:320px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body>
+<header class="site-header">
+  <div class="topbar"><a class="brand" href="#report">BiteWatch <span>India</span></a><span id="sync" role="status" aria-live="polite"></span></div>
+  <nav aria-label="Main navigation"><a id="t-report" href="#report">Report</a><a id="t-map" href="#map">Hotspot map</a><a id="t-admin" href="#admin">Admin</a></nav>
+</header>
+<main>
+
+<section id="v-report">
+  <div class="sos">
+    <div class="sos-heading">Urgent help</div>
+    <div><a class="call" href="tel:108">Call 108</a><a class="call" href="tel:112">Call 112</a></div>
+    <ul><li>Do not cut or suck the bite</li><li>Do not tie the affected area tightly</li></ul>
+  </div>
+  <h1>Report a bite or sting <small class="hi">काटने या डंक की रिपोर्ट करें</small></h1>
+  <div class="form-card">
+    <h2>Which animal? <span class="hi">कौन सा जीव?</span></h2><div class="grid" id="animal"></div>
+    <div class="row">
+      <label>Species (optional)<select id="species"><option value="">Don't know / पता नहीं</option></select></label>
+      <label>Photo (optional)<input id="photo" type="file" accept="image/*" capture="environment"></label>
+    </div>
+  </div>
+  <div class="form-card">
+    <h2>How is the person? <span class="hi">मरीज़ की हालत</span></h2><div class="grid wide" id="severity"></div>
+  </div>
+  <div class="form-card">
+    <h2>Where did it happen? <span class="hi">स्थान</span></h2>
+    <p id="gps" style="margin:0 0 8px;color:var(--muted)">Finding your location…</p>
+    <div class="row"><input id="district" placeholder="District / ज़िला" aria-label="District"><input id="state" placeholder="State / राज्य" aria-label="State"></div>
+    <button class="b alt" id="pick" type="button" style="margin-top:12px">Choose location on map</button><div id="pm" hidden></div>
+  </div>
+  <div class="form-card">
+    <h2>About the person <span class="hi">पीड़ित (बिना नाम)</span></h2>
+    <div class="grid" id="age"></div><div class="grid" id="sex" style="margin-top:10px"></div><div class="grid" id="body" style="margin-top:10px"></div>
+    <details style="margin-top:16px"><summary>Change time of bite</summary><input id="when" type="datetime-local"></details>
+  </div>
+  <button class="b" id="send" disabled>Send report <small style="color:inherit">रिपोर्ट भेजें</small></button>
+  <p id="need" style="font-size:.9rem"></p>
+</section>
+
+<section id="v-map" hidden>
+  <h1>Hotspot map</h1>
+  <div class="panel">
+    <h2>Filter reports</h2>
+    <div class="row">
+      <select id="fa" aria-label="Animal"><option value="">All animals</option></select>
+      <select id="fd" aria-label="Dates"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="monsoon">This monsoon (Jun–Sep)</option><option value="365">Last year</option><option value="all">All time</option></select>
+      <input id="fl" placeholder="District or state" aria-label="District or state">
+    </div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="panel"><div id="map"></div><div class="legend" id="legend"></div></div>
+  <div class="row"><button class="b alt" id="csv">Download CSV</button><button class="b alt" id="json">Download JSON</button></div>
+</section>
+
+<section id="v-admin" hidden>
+  <h1>Verification queue</h1>
+  <form id="login" class="panel" style="max-width:440px"><h2>Admin sign in</h2><input id="em" type="email" placeholder="Admin email" required autocomplete="username" aria-label="Admin email"><input id="pw" type="password" placeholder="Password" required autocomplete="current-password" aria-label="Password" style="margin-top:10px"><button class="b" style="margin-top:10px">Sign in</button><p id="lerr" style="color:var(--red)"></p></form>
+  <div id="adm" hidden>
+    <div class="panel row" style="max-width:520px"><select id="as" aria-label="Filter by status"><option value="">All statuses</option><option value="pending" selected>Pending</option><option value="verified">Verified</option><option value="invalid">Duplicate / invalid</option></select><button class="b alt" id="out">Sign out</button></div>
+    <div class="tw"><table><thead><tr><th>When</th><th>Animal</th><th>Photo</th><th>Species (edit)</th><th>Place</th><th>Severity</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</section>
+</main>
+<div id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase?supabase.createClient(BW_CONFIG.SUPABASE_URL,BW_CONFIG.SUPABASE_ANON_KEY):null;
+const ANIMALS=[['snake','Snake','साँप','#D32F2F'],['scorpion','Scorpion','बिच्छू','#EF6C00'],['bee','Bee / Wasp / Hornet','मधुमक्खी / ततैया','#F9A825'],['spider','Spider','मकड़ी','#6A1B9A'],['centipede','Centipede','कनखजूरा','#6D4C41'],['marine','Marine','समुद्री जीव','#0277BD'],['unknown','Unknown','पता नहीं','#607D8B']];
+const SP={snake:['Cobra','Krait',"Russell's Viper",'Saw-scaled Viper','Other snake'],scorpion:['Red scorpion','Black scorpion','Other scorpion'],bee:['Honey bee','Wasp','Hornet','Other'],spider:['Other spider'],centipede:['Other centipede'],marine:['Jellyfish','Stingray','Catfish','Other marine'],unknown:[]};
+const SEV=[['mild','Mild pain or swelling','हल्का दर्द / सूजन'],['severe','Severe: trouble breathing, vomiting, bleeding, drooping eyelids','गंभीर: साँस में तकलीफ़, उल्टी, खून, पलकें झुकना'],['fatal','Fatal','मृत्यु']];
+const GROUPS={age:['Child 0–12','Teen 13–17','Adult 18–59','Senior 60+'],sex:['Male','Female','Other / not said'],body:['Foot','Leg','Hand','Arm','Head / neck','Body']};
+const label=k=>(ANIMALS.find(a=>a[0]===k)||[])[1]||k, color=k=>(ANIMALS.find(a=>a[0]===k)||[])[3]||'#607D8B';
+let F={},LOC={lat:null,lng:null};
+
+/* ---------- form ---------- */
+function chips(id,items){$('#'+id).innerHTML=items.map(i=>`<button type="button" class="chip" aria-pressed="false" data-k="${id}" data-v="${esc(i[0])}" ${i[4]?`style="border-left:4px solid ${i[4]}"`:''}>${i[1]}</button>`).join('')}
+chips('animal',ANIMALS.map(a=>[a[0],`${a[1]}<small>${a[2]}</small>`,0,0,a[3]]));
+chips('severity',SEV.map(s=>[s[0],`${s[1]}<small>${s[2]}</small>`]));
+for(const k in GROUPS)chips(k,GROUPS[k].map(v=>[v,v]));
+$('#fa').innerHTML+=ANIMALS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
+$('#legend').innerHTML=ANIMALS.map(a=>`<span><i style="background:${a[3]}"></i>${a[1]}</span>`).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.chip[data-k]');if(!b)return;const k=b.dataset.k;
+  F[k]=b.dataset.v;document.querySelectorAll(`.chip[data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(k==='animal')$('#species').innerHTML='<option value="">Don\'t know / पता नहीं</option>'+SP[F.animal].map(s=>`<option>${esc(s)}</option>`).join('');
+  check();
+});
+function check(){
+  const miss=[];if(!F.animal)miss.push('animal');if(!F.severity)miss.push('condition');if(LOC.lat==null&&!$('#district').value.trim())miss.push('location or district');
+  $('#send').disabled=!!miss.length;$('#need').textContent=miss.length?'Still needed: '+miss.join(', '):'';
+}
+$('#district').oninput=check;
+
+function gps(){
+  $('#gps').textContent='Finding your location…';
+  if(!navigator.geolocation){$('#gps').textContent='GPS not available. Enter a district or choose a location on the map.';return}
+  navigator.geolocation.getCurrentPosition(p=>{LOC={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)};$('#gps').textContent=`Location captured (${LOC.lat}, ${LOC.lng})`;check()},
+    ()=>{$('#gps').textContent='GPS is off. Enter a district or choose a location on the map.';check()},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+let pm,pin;
+$('#pick').onclick=()=>{
+  $('#pm').hidden=false;
+  if(!pm){pm=L_map($('#pm'));pm.on('click',e=>{LOC={lat:+e.latlng.lat.toFixed(5),lng:+e.latlng.lng.toFixed(5)};pin?pin.setLatLng(e.latlng):pin=window.L.marker(e.latlng).addTo(pm);$('#gps').textContent=`Map location selected (${LOC.lat}, ${LOC.lng})`;check()})}
+  setTimeout(()=>pm.invalidateSize(),50);
+};
+function L_map(el){const m=window.L.map(el).setView([22.5,79],4);window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(m);return m}
+
+async function shrink(f){
+  try{const b=await createImageBitmap(f),s=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',.72))}catch{return f}
+}
+$('#send').onclick=async()=>{
+  const f=$('#photo').files[0];
+  const rec={client_id:crypto.randomUUID(),occurred_at:new Date($('#when').value||Date.now()).toISOString(),animal:F.animal,species:$('#species').value||null,
+    lat:LOC.lat,lng:LOC.lng,district:$('#district').value.trim()||null,state:$('#state').value.trim()||null,
+    age_group:F.age||null,sex:F.sex||null,body_part:F.body||null,severity:F.severity,photo:f?await shrink(f):null};
+  await idb('put',rec);
+  F={};LOC={lat:null,lng:null};document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',false));
+  ['#district','#state','#photo','#when'].forEach(s=>$(s).value='');$('#species').selectedIndex=0;$('#pm').hidden=true;
+  toast('Report saved on this phone. It uploads automatically.');gps();check();flush();
+};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4000)}
+
+/* ---------- offline queue (IndexedDB) + sync ---------- */
+const idb=(m,v)=>new Promise((res,rej)=>{const o=indexedDB.open('bw',1);
+  o.onupgradeneeded=()=>o.result.createObjectStore('q',{keyPath:'client_id'});o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const t=o.result.transaction('q',m==='all'?'readonly':'readwrite'),s=t.objectStore('q'),r=m==='put'?s.put(v):m==='del'?s.delete(v):s.getAll();t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)}});
+let busy=false;
+async function flush(){
+  if(busy||!sb||!navigator.onLine)return badge();busy=true;
+  try{for(const r of await idb('all')){
+    const {photo,...row}=r;
+    if(photo){const p=r.client_id+'.jpg',{error:e}=await sb.storage.from('bite-photos').upload(p,photo,{contentType:'image/jpeg'});
+      if(e&&!/exist|duplicate/i.test(e.message))throw e;row.photo_path=p}
+    const {error}=await sb.from('reports').insert(row);
+    if(error&&error.code!=='23505')throw error;     // 23505 = already uploaded earlier, safe to drop
+    await idb('del',r.client_id)}
+  }catch(e){console.warn('Sync paused, will retry',e)}
+  busy=false;badge();
+}
+async function badge(){const n=(await idb('all')).length;$('#sync').dataset.state=n?'waiting':(navigator.onLine?'online':'offline');$('#sync').textContent=n?`${n} waiting to upload`:(navigator.onLine?'Online':'Offline');}
+addEventListener('online',flush);addEventListener('offline',badge);setInterval(flush,30000);
+
+/* ---------- map ---------- */
+let map,layer,rows=[];
+function range(){const v=$('#fd').value;if(v==='all')return[null,null];if(v==='monsoon'){const y=new Date().getFullYear();return[new Date(y,5,1),new Date(y,9,1)]}return[new Date(Date.now()-v*864e5),null]}
+async function loadMap(){
+  if(!map){map=L_map($('#map'));layer=window.L.layerGroup().addTo(map)}
+  setTimeout(()=>map.invalidateSize(),50);
+  const [a,b]=range();let q=sb.from('reports').select('*').order('occurred_at',{ascending:false}).limit(5000);
+  if(a)q=q.gte('occurred_at',a.toISOString());if(b)q=q.lt('occurred_at',b.toISOString());
+  const {data,error}=await q;if(error)toast('Could not load reports. Check your connection.');rows=data||[];drawMap();
+}
+const filtered=()=>{const an=$('#fa').value,t=$('#fl').value.trim().toLowerCase();return rows.filter(r=>(!an||r.animal===an)&&(!t||((r.district||'')+' '+(r.state||'')).toLowerCase().includes(t)))};
+function drawMap(){
+  const d=filtered();layer.clearLayers();const pts=[];
+  d.filter(r=>r.lat!=null).forEach(r=>{pts.push([r.lat,r.lng]);
+    window.L.circleMarker([r.lat,r.lng],{radius:9,color:'#fff',weight:2,fillColor:color(r.animal),fillOpacity:.9})
+      .bindPopup(`<b>${label(r.animal)}</b>${r.verified_species||r.species?': '+esc(r.verified_species||r.species):''}<br>${esc(r.severity)} · ${esc(r.status)}<br>${new Date(r.occurred_at).toLocaleDateString()}`).addTo(layer)});
+  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:11});
+  const n=a=>d.filter(r=>r.animal===a).length,v=d.filter(r=>r.status==='verified').length;
+  $('#sum').innerHTML=[['Total reports',d.length],['Snakes',n('snake')],['Scorpions',n('scorpion')],['Verified',(d.length?Math.round(v/d.length*100):0)+'%']].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('');
+}
+$('#fa').onchange=$('#fl').oninput=()=>drawMap();$('#fd').onchange=loadMap;
+const COLS=['occurred_at','animal','species','verified_species','lat','lng','district','state','age_group','sex','body_part','severity','status','photo_path'];
+function dl(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$('#csv').onclick=()=>dl('bitewatch.csv','text/csv',[COLS.join(',')].concat(filtered().map(r=>COLS.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(','))).join('\n'));
+$('#json').onclick=()=>dl('bitewatch.json','application/json',JSON.stringify(filtered().map(r=>Object.fromEntries(COLS.map(c=>[c,r[c]]))),null,1));
+
+/* ---------- admin ---------- */
+$('#login').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});$('#lerr').textContent=error?'Sign-in failed: '+error.message:'';loadAdmin()};
+$('#out').onclick=async()=>{await sb.auth.signOut();loadAdmin()};$('#as').onchange=loadAdmin;
+async function loadAdmin(){
+  const {data:{session}}=await sb.auth.getSession();$('#login').hidden=!!session;$('#adm').hidden=!session;if(!session)return;
+  let q=sb.from('reports').select('*').order('created_at',{ascending:false}).limit(200);if($('#as').value)q=q.eq('status',$('#as').value);
+  const {data=[]}=await q;
+  $('#rows').innerHTML=data.map(r=>`<tr data-id="${r.id}"><td>${new Date(r.occurred_at).toLocaleString()}</td><td>${esc(label(r.animal))}</td>
+    <td>${r.photo_path?`<img data-p="${esc(r.photo_path)}" width="72" height="54" alt="Bite photo">`:'–'}</td>
+    <td><input class="sp" value="${esc(r.verified_species||r.species||'')}" aria-label="Species"></td>
+    <td>${esc([r.district,r.state].filter(Boolean).join(', ')||(r.lat!=null?r.lat+', '+r.lng:'–'))}</td><td>${esc(r.severity)}</td>
+    <td><select class="st">${[['pending','Pending'],['verified','Verified'],['invalid','Duplicate / invalid']].map(s=>`<option value="${s[0]}" ${s[0]===r.status?'selected':''}>${s[1]}</option>`).join('')}</select></td>
+    <td><button class="b sv">Save</button></td></tr>`).join('')||'<tr><td colspan="8">No reports here yet.</td></tr>';
+  document.querySelectorAll('img[data-p]').forEach(async i=>{const {data}=await sb.storage.from('bite-photos').createSignedUrl(i.dataset.p,3600);if(data){i.src=data.signedUrl;i.onclick=()=>open(data.signedUrl)}});
+}
+$('#rows').onclick=async e=>{
+  const b=e.target.closest('.sv');if(!b)return;const tr=b.closest('tr');
+  const {error}=await sb.from('reports').update({verified_species:tr.querySelector('.sp').value.trim()||null,status:tr.querySelector('.st').value}).eq('id',tr.dataset.id);
+  toast(error?'Save failed: '+error.message:'Saved');
+};
+
+/* ---------- routing & startup ---------- */
+const V=['report','map','admin'];
+function route(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'report';
+  V.forEach(x=>{$('#v-'+x).hidden=x!==v;$('#t-'+x).setAttribute('aria-current',x===v)});
+  if(v==='map'&&sb)loadMap();if(v==='admin'&&sb)loadAdmin()}
+addEventListener('hashchange',route);route();gps();flush();badge();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
